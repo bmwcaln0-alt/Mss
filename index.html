@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مشكاة القرآن — مصحف وأذكار ومساحة تواصل</title>
+  <style>
+    :root {
+      --bg-image: none;
+      --bg-gradient: radial-gradient(circle at 18% 12%, rgba(212, 175, 95, 0.22), transparent 42%),
+                     radial-gradient(circle at 85% 88%, rgba(42, 110, 88, 0.20), transparent 45%),
+                     linear-gradient(155deg, #f8f5ed 0%, #ebe3d0 52%, #f4efe3 100%);
+      --surface-bg: rgba(255, 253, 247, 0.88);
+      --surface-border: rgba(140, 109, 44, 0.25);
+      --text-main: #1b221e;
+      --text-muted: #58635c;
+      --gold: #8c6a24;
+      --gold-soft: rgba(140, 106, 36, 0.13);
+      --accent-green: #1f634c;
+      --shadow: 0 16px 40px rgba(24, 30, 26, 0.11);
+      --quran-size: 26px;
+      --line-height: 2.3;
+      --glass-blur: 24px;
+      --glass-sat: 185%;
+    }
+
+    body[data-theme="dark"] {
+      --bg-gradient: radial-gradient(circle at 16% 14%, rgba(212, 175, 95, 0.16), transparent 40%),
+                     radial-gradient(circle at 86% 86%, rgba(36, 130, 98, 0.16), transparent 45%),
+                     linear-gradient(155deg, #0d1210 0%, #151e1a 55%, #0f1512 100%);
+      --surface-bg: rgba(20, 28, 24, 0.88);
+      --surface-border: rgba(212, 175, 95, 0.24);
+      --text-main: #f2f6f3;
+      --text-muted: #9aa8a0;
+      --gold: #d8b25c;
+      --gold-soft: rgba(216, 178, 92, 0.16);
+      --accent-green: #3ca37f;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.50);
+    }
+
+    body[data-theme="emerald"] {
+      --bg-gradient: radial-gradient(circle at 20% 15%, rgba(218, 182, 96, 0.22), transparent 42%),
+                     linear-gradient(155deg, #0f2920 0%, #173d30 55%, #0c2119 100%);
+      --surface-bg: rgba(18, 44, 35, 0.86);
+      --surface-border: rgba(218, 182, 96, 0.28);
+      --text-main: #f4f7f5;
+      --text-muted: #b0c7be;
+      --gold: #e0ba63;
+      --gold-soft: rgba(224, 186, 99, 0.16);
+      --accent-green: #45b88f;
+      --shadow: 0 18px 44px rgba(4, 18, 13, 0.45);
+    }
+
+    body[data-theme="royal-sand"] {
+      --bg-gradient: radial-gradient(circle at 80% 15%, rgba(164, 126, 54, 0.18), transparent 45%),
+                     linear-gradient(155deg, #fbf8f1 0%, #e5dcc6 55%, #f5efe2 100%);
+      --surface-bg: rgba(255, 252, 246, 0.88);
+      --surface-border: rgba(145, 111, 43, 0.28);
+      --text-main: #23201a;
+      --text-muted: #655e50;
+      --gold: #88651e;
+      --gold-soft: rgba(136, 101, 30, 0.14);
+      --accent-green: #266951;
+      --shadow: 0 16px 38px rgba(38, 32, 20, 0.10);
+    }
+
+    /* Apple Liquid Glass Toggle */
+    body[data-apple-glass="on"] .glass-panel {
+      background: color-mix(in srgb, var(--surface-bg) 68%, transparent);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        var(--shadow);
+    }
+
+    body[data-apple-glass="off"] .glass-panel {
+      background: var(--surface-bg);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid var(--surface-border);
+      box-shadow: var(--shadow);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+      color: var(--text-main);
+      background-color: #141916;
+      overflow-x: hidden;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: var(--bg-image), var(--bg-gradient);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      transition: background-image 0.35s ease;
+    }
+
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(12, 16, 14, 0.24);
+      display: none;
+      pointer-events: none;
+    }
+
+    body.has-custom-bg .bg-scrim {
+      display: block;
+    }
+
+    .app-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 14px 14px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Header & Identity */
+    .top-header {
+      border-radius: 24px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .mosque-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: var(--gold-soft);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .identity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--surface-border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .insta-handle {
+      color: var(--gold);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px;
+      border-radius: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-radius: 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* Mosque / Carpet Hero Banner */
+    .sanctuary-hero {
+      border-radius: 26px;
+      padding: 18px 18px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carpet-pattern {
+      position: relative;
+      border-radius: 20px;
+      padding: 16px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(140, 106, 36, 0.05) 0px,
+          rgba(140, 106, 36, 0.05) 10px,
+          transparent 10px,
+          transparent 20px
+        );
+      border: 1px solid var(--surface-border);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-heading {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .hero-desc {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .mosque-arch-wrap {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--surface-border);
+      background: var(--surface-bg);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Quran Controls & Animated Pages */
+    .quran-toolbar {
+      border-radius: 22px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+      border: 1px solid var(--surface-border);
+      background: var(--surface-bg);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn {
+      border: 1px solid var(--surface-border);
+      background: var(--surface-bg);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn.active-toggle {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .stage-3d {
+      perspective: 1700px;
+    }
+
+    .mushaf-page {
+      border-radius: 26px;
+      padding: 18px 20px 20px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-style: preserve-3d;
+      touch-action: pan-y;
+    }
+
+    .mushaf-page.turn-next {
+      animation: turnNext 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .mushaf-page.turn-prev {
+      animation: turnPrev 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    @keyframes turnNext {
+      0% { opacity: 0.4; transform: rotateY(-15deg) translateX(-20px) scale(0.985); }
+      100% { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
+    }
+
+    @keyframes turnPrev {
+      0% { opacity: 0.4; transform: rotateY(15deg) translateX(20px) scale(0.985); }
+      100% { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
+    }
+
+    .mushaf-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--surface-border);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .mushaf-body {
+      font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif;
+      font-size: var(--quran-size);
+      line-height: var(--line-height);
+      text-align: justify;
+      text-align-last: center;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-left: 4px;
+    }
+
+    .surah-head {
+      margin: 14px 0 8px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid var(--surface-border);
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .basmala-line {
+      text-align: center;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: calc(var(--quran-size) * 1.03);
+      margin-bottom: 10px;
+    }
+
+    .ayah-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      margin: 0 4px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 12.5px;
+      font-weight: 700;
+      vertical-align: middle;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .mushaf-bottom {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .pager-bar {
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Duas & Tasbeeh */
+    .card-box {
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tasbeeh-box {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: 20px;
+      background: var(--gold-soft);
+      border: 1px solid var(--surface-border);
+    }
+
+    .tasbeeh-count {
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.15;
+      margin: 8px 0;
+    }
+
+    .tasbeeh-tap {
+      width: 100%;
+      max-width: 260px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--gold);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(140, 106, 36, 0.28);
+    }
+
+    .tasbeeh-tap:active {
+      transform: scale(0.97);
+    }
+
+    .dua-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dua-item {
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface-bg);
+    }
+
+    .dua-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .dua-text {
+      font-family: "Amiri", "Scheherazade New", serif;
+      font-size: 21px;
+      line-height: 1.95;
+      margin: 0 0 8px;
+    }
+
+    /* Muslim Peer Q&A / Study Room */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px 2px;
+    }
+
+    .msg-bubble {
+      border-radius: 18px;
+      padding: 11px 14px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface-bg);
+    }
+
+    .msg-bubble.mine {
+      background: var(--gold-soft);
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .msg-body {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label strong {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .setting-label span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: #171c19;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-scrim"></div>
+
+  <div class="app-shell">
+    <header class="top-header glass-panel">
+      <div class="brand-group">
+        <div class="mosque-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18" />
+            <path d="M5 21v-7a7 7 0 0 1 14 0v7" />
+            <path d="M12 3v4" />
+            <path d="M10 10h4v11h-4z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">مشكاة القرآن</h1>
+          <p class="brand-sub">واجهة مسجد وسجادة · صفحات متحركة · أذكار وتواصل</p>
+        </div>
+      </div>
+
+      <div class="identity-pill" id="identityBadge">
+        <span id="displayUserName">mexicano</span>
+        <span>·</span>
+        <span class="insta-handle" id="displayInstaHandle">@k6w_w</span>
+      </div>
+    </header>
+
+    <nav class="tabs-bar glass-panel" aria-label="أقسام الموقع">
+      <button type="button" class="tab-btn active" data-tab="quran">المصحف</button>
+      <button type="button" class="tab-btn" data-tab="duas">الأدعية والاستغفار</button>
+      <button type="button" class="tab-btn" data-tab="circle">مجلس الاستفسار</button>
+      <button type="button" class="tab-btn" data-tab="settings">الإعدادات</button>
+    </nav>
+
+    <!-- TAB 1: QURAN -->
+    <section class="view-panel active" id="tab-quran">
+      <div class="sanctuary-hero glass-panel">
+        <div class="carpet-pattern">
+          <div class="hero-top">
+            <div>
+              <h2 class="hero-heading">رحاب المصحف الشريف</h2>
+              <p class="hero-desc">اسحب الصفحة يميناً أو يساراً لتقليبها، أو شغّل التقليب التلقائي للعرض المستمر.</p>
+            </div>
+            <div class="quick-pills">
+              <button type="button" class="pill-btn" id="jumpBookmarkBtn">العودة للعلامة</button>
+              <button type="button" class="pill-btn" id="goIstighfarBtn">عداد الاستغفار</button>
+            </div>
+          </div>
+          <div class="mosque-arch-wrap">
+            <span style="font-size:12px;color:var(--gold);font-weight:700;" id="activeMotionInfo">وضع التقليب: يدوي / سحب باللمس</span>
+            <span style="font-size:12px;color:var(--text-muted);" id="quranStatsLabel">604 صفحة · 114 سورة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quran-toolbar glass-panel">
+        <div class="toolbar-line">
+          <div class="toolbar-group">
+            <select id="surahSelect" aria-label="اختر السورة"></select>
+            <button type="button" class="btn" id="fontDecBtn">أ-</button>
+            <button type="button" class="btn" id="fontIncBtn">أ+</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn gold" id="autoFlipBtn">تشغيل التقليب التلقائي</button>
+            <select id="flipSpeedSelect" aria-label="سرعة التقليب">
+              <option value="4500">بطيء (4.5ث)</option>
+              <option value="2800" selected>متوسط (2.8ث)</option>
+              <option value="1600">سريع (1.6ث)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-3d">
+        <article class="mushaf-page glass-panel" id="mushafPage">
+          <div>
+            <div class="mushaf-top">
+              <span id="mushafSurahName">جاري التحميل...</span>
+              <span id="mushafJuzName">الجزء —</span>
+            </div>
+            <div class="mushaf-body" id="mushafBody"></div>
+          </div>
+          <div class="mushaf-bottom">
+            <button type="button" class="pill-btn" id="saveBookmarkBtn">حفظ موضع الصفحة</button>
+            <span id="mushafPageCounter">صفحة — / 604</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="pager-bar glass-panel">
+        <button type="button" class="btn" id="prevPageBtn">→ السابقة</button>
+        <div class="toolbar-group">
+          <span style="font-size:12.5px;font-weight:700;">صفحة</span>
+          <input type="number" id="pageNumberInput" min="1" max="604" value="1" style="width:70px;text-align:center;font-weight:700;" />
+          <span style="font-size:12.5px;color:var(--text-muted);">/ 604</span>
+        </div>
+        <button type="button" class="btn" id="nextPageBtn">التالية ←</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: DUAS & ISTIGHFAR -->
+    <section class="view-panel" id="tab-duas">
+      <div class="card-box glass-panel">
+        <div class="toolbar-line">
+          <h2 style="margin:0;font-size:16px;font-weight:800;">عداد الاستغفار والتسبيح</h2>
+          <select id="tasbeehPhraseSelect" aria-label="صيغة الذكر">
+            <option value="أستغفر الله العظيم وأتوب إليه">أستغفر الله العظيم وأتوب إليه</option>
+            <option value="سبحان الله وبحمده">سبحان الله وبحمده</option>
+            <option value="سبحان الله العظيم">سبحان الله العظيم</option>
+            <option value="لا إله إلا أنت سبحانك إني كنت من الظالمين">لا إله إلا أنت سبحانك إني كنت من الظالمين</option>
+            <option value="اللهم صل وسلم على نبينا محمد">اللهم صل وسلم على نبينا محمد</option>
+          </select>
+        </div>
+
+        <div class="tasbeeh-box">
+          <div style="font-size:13px;font-weight:700;color:var(--text-muted);" id="activeTasbeehLabel">أستغفر الله العظيم وأتوب إليه</div>
+          <div class="tasbeeh-count" id="tasbeehCountDisplay">0</div>
+          <div class="toolbar-group" style="justify-content:center;gap:10px;">
+            <button type="button" class="tasbeeh-tap" id="tasbeehTapBtn">سبّح / استغفر (+1)</button>
+            <button type="button" class="btn" id="tasbeehResetBtn">تصفير</button>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">
+            مجموع استغفاراتك المسجلة: <strong id="totalIstighfarDisplay">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box glass-panel">
+        <h2 style="margin:0;font-size:16px;font-weight:800;">مختارات من الأدعية المأثورة</h2>
+        <div class="dua-list" id="duaListContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MUSLIM PEER Q&A -->
+    <section class="view-panel" id="tab-circle">
+      <div class="card-box glass-panel">
+        <h2 style="margin:0;font-size:16px;font-weight:800;">مجلس الاستفسار وتبادل الفائدة</h2>
+        <p style="margin:0;font-size:12.5px;color:var(--text-muted);line-height:1.6;">
+          اسأل صديقك أو زميلك عن أي آية أو مسألة لم تتضح لك، واحتفظ بالأسئلة والردود هنا في دفترك المحلي أو شاركها مباشرة.
+        </p>
+
+        <div class="toolbar-line">
+          <input type="text" id="partnerNameInput" placeholder="اسم الصديق أو المرجع (مثال: صديقي)" style="flex:1;min-width:170px;" />
+          <select id="senderRoleSelect">
+            <option value="question">استفسار مني</option>
+            <option value="friend_reply">إجابة / توضيح صديقي</option>
+          </select>
+        </div>
+
+        <textarea id="qaMessageInput" rows="3" placeholder="اكتب سؤالك أو الفائدة التي وصلتك من صديقك..."></textarea>
+
+        <div class="toolbar-line">
+          <button type="button" class="btn gold" id="postQaBtn">إضافة إلى المجلس</button>
+          <button type="button" class="btn" id="shareLatestQaBtn">مشاركة / نسخ آخر استفسار</button>
+        </div>
+
+        <div class="chat-box" id="qaMessagesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section class="view-panel" id="tab-settings">
+      <div class="card-box glass-panel settings-grid">
+        <h2 style="margin:0;font-size:16px;font-weight:800;">إعدادات التطبيق والمظهر</h2>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>الاسم ويوزر إنستغرام</strong>
+            <span>يظهران في واجهة الموقع والبطاقة التعريفية</span>
+          </div>
+          <div class="toolbar-group">
+            <input type="text" id="customNameInput" placeholder="الاسم" style="width:130px;" />
+            <input type="text" id="customInstaInput" placeholder="@username" style="width:140px;direction:ltr;" />
+            <button type="button" class="btn gold" id="saveIdentityBtn">حفظ</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>تأثير الزجاج الحقيقي (Apple Liquid Glass)</strong>
+            <span>تفعيل أو إيقاف الشفافية الزجاجية والضبابية الفاخرة</span>
+          </div>
+          <button type="button" class="btn gold" id="toggleAppleGlassBtn">مفعّل (Apple Glass)</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>مظهر الواجهة</strong>
+            <span>اختيار الطابع اللوني المناسب لقراءتك</span>
+          </div>
+          <select id="themeSelect" aria-label="مظهر الواجهة">
+            <option value="light">كريمي ذهبي هادئ</option>
+            <option value="dark">ليلي عميق</option>
+            <option value="emerald">زمردي ملكي</option>
+            <option value="royal-sand">رملي كلاسيكي</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>حجم خط المصحف وتباعد الأسطر</strong>
+            <span>تحكم دقيق في وضوح النص القرآني</span>
+          </div>
+          <div class="toolbar-group">
+            <input type="range" id="fontSizeRange" min="19" max="38" value="26" />
+            <span id="fontSizeValueLabel" style="font-size:12px;font-weight:700;">26px</span>
+            <select id="lineHeightSelect">
+              <option value="2.0">تباعد عادي</option>
+              <option value="2.3" selected>تباعد مريح</option>
+              <option value="2.65">تباعد واسع</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>خلفية مخصصة من جهازك</strong>
+            <span>ارفع صورة من جهازك لتكون خلفية للواجهة بالكامل</span>
+          </div>
+          <div class="toolbar-group">
+            <input type="file" id="bgFileInput" accept="image/*" style="max-width:210px;" />
+            <button type="button" class="btn" id="clearBgBtn">إزالة الخلفية</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>إعادة ضبط الإعدادات</strong>
+            <span>استعادة القيم الافتراضية للمظهر والخط</span>
+          </div>
+          <button type="button" class="btn" id="resetSettingsBtn">استعادة الافتراضي</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    const TOTAL_PAGES = 604;
+    const KEYS = {
+      page: "mishkat_pro_page_v1",
+      bookmark: "mishkat_pro_bookmark_v1",
+      fontSize: "mishkat_pro_fontsize_v1",
+      lineHeight: "mishkat_pro_lineheight_v1",
+      theme: "mishkat_pro_theme_v1",
+      appleGlass: "mishkat_pro_glass_v1",
+      userName: "mishkat_pro_user_v1",
+      instaHandle: "mishkat_pro_insta_v1",
+      customBg: "mishkat_pro_bg_v1",
+      tasbeehCount: "mishkat_pro_tasbeeh_v1",
+      totalIstighfar: "mishkat_pro_istighfar_total_v1",
+      qaList: "mishkat_pro_qa_v1",
+      partnerName: "mishkat_pro_partner_v1"
+    };
+
+    const SURAHS = [
+      {n:1,name:"الفاتحة",p:1},{n:2,name:"البقرة",p:2},{n:3,name:"آل عمران",p:50},
+      {n:4,name:"النساء",p:77},{n:5,name:"المائدة",p:106},{n:6,name:"الأنعام",p:128},
+      {n:7,name:"الأعراف",p:151},{n:8,name:"الأنفال",p:177},{n:9,name:"التوبة",p:187},
+      {n:10,name:"يونس",p:208},{n:11,name:"هود",p:221},{n:12,name:"يوسف",p:235},
+      {n:13,name:"الرعد",p:249},{n:14,name:"إبراهيم",p:255},{n:15,name:"الحجر",p:262},
+      {n:16,name:"النحل",p:267},{n:17,name:"الإسراء",p:282},{n:18,name:"الكهف",p:293},
+      {n:19,name:"مريم",p:305},{n:20,name:"طه",p:312},{n:21,name:"الأنبياء",p:322},
+      {n:22,name:"الحج",p:332},{n:23,name:"المؤمنون",p:342},{n:24,name:"النور",p:350},
+      {n:25,name:"الفرقان",p:359},{n:26,name:"الشعراء",p:367},{n:27,name:"النمل",p:377},
+      {n:28,name:"القصص",p:385},{n:29,name:"العنكبوت",p:396},{n:30,name:"الروم",p:404},
+      {n:31,name:"لقمان",p:411},{n:32,name:"السجدة",p:415},{n:33,name:"الأحزاب",p:418},
+      {n:34,name:"سبأ",p:428},{n:35,name:"فاطر",p:434},{n:36,name:"يس",p:440},
+      {n:37,name:"الصافات",p:446},{n:38,name:"ص",p:453},{n:39,name:"الزمر",p:458},
+      {n:40,name:"غافر",p:467},{n:41,name:"فصلت",p:477},{n:42,name:"الشورى",p:483},
+      {n:43,name:"الزخرف",p:489},{n:44,name:"الدخان",p:496},{n:45,name:"الجاثية",p:499},
+      {n:46,name:"الأحقاف",p:502},{n:47,name:"محمد",p:507},{n:48,name:"الفتح",p:511},
+      {n:49,name:"الحجرات",p:515},{n:50,name:"ق",p:518},{n:51,name:"الذاريات",p:520},
+      {n:52,name:"الطور",p:523},{n:53,name:"النجم",p:526},{n:54,name:"القمر",p:528},
+      {n:55,name:"الرحمن",p:531},{n:56,name:"الواقعة",p:534},{n:57,name:"الحديد",p:537},
+      {n:58,name:"المجادلة",p:542},{n:59,name:"الحشر",p:545},{n:60,name:"الممتحنة",p:549},
+      {n:61,name:"الصف",p:551},{n:62,name:"الجمعة",p:553},{n:63,name:"المنافقون",p:554},
+      {n:64,name:"التغابن",p:556},{n:65,name:"الطلاق",p:558},{n:66,name:"التحريم",p:560},
+      {n:67,name:"الملك",p:562},{n:68,name:"القلم",p:564},{n:69,name:"الحاقة",p:566},
+      {n:70,name:"المعارج",p:568},{n:71,name:"نوح",p:570},{n:72,name:"الجن",p:572},
+      {n:73,name:"المزمل",p:574},{n:74,name:"المدثر",p:575},{n:75,name:"القيامة",p:577},
+      {n:76,name:"الإنسان",p:578},{n:77,name:"المرسلات",p:580},{n:78,name:"النبأ",p:582},
+      {n:79,name:"النازعات",p:583},{n:80,name:"عبس",p:585},{n:81,name:"التكوير",p:586},
+      {n:82,name:"الانفطار",p:587},{n:83,name:"المطففين",p:587},{n:84,name:"الانشقاق",p:589},
+      {n:85,name:"البروج",p:590},{n:86,name:"الطارق",p:591},{n:87,name:"الأعلى",p:591},
+      {n:88,name:"الغاشية",p:592},{n:89,name:"الفجر",p:593},{n:90,name:"البلد",p:594},
+      {n:91,name:"الشمس",p:595},{n:92,name:"الليل",p:595},{n:93,name:"الضحى",p:596},
+      {n:94,name:"الشرح",p:596},{n:95,name:"التين",p:597},{n:96,name:"العلق",p:597},
+      {n:97,name:"القدر",p:598},{n:98,name:"البينة",p:598},{n:99,name:"الزلزلة",p:599},
+      {n:100,name:"العاديات",p:599},{n:101,name:"القارعة",p:600},{n:102,name:"التكاثر",p:600},
+      {n:103,name:"العصر",p:601},{n:104,name:"الهمزة",p:601},{n:105,name:"الفيل",p:601},
+      {n:106,name:"قريش",p:602},{n:107,name:"الماعون",p:602},{n:108,name:"الكوثر",p:602},
+      {n:109,name:"الكافرون",p:603},{n:110,name:"النصر",p:603},{n:111,name:"المسد",p:603},
+      {n:112,name:"الإخلاص",p:604},{n:113,name:"الفلق",p:604},{n:114,name:"الناس",p:604}
+    ];
+
+    const DUAS = [
+      {
+        title: "دعاء الهداية والثبات",
+        text: "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ"
+      },
+      {
+        title: "دعاء طلب العلم والفهم",
+        text: "رَّبِّ زِدْنِي عِلْمًا ۝ اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي وَعَلِّمْنِي مَا يَنْفَعُنِي"
+      },
+      {
+        title: "سيد الاستغفار",
+        text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ"
+      },
+      {
+        title: "دعاء الكرب والسكينة",
+        text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ"
+      }
+    ];
+
+    const toastEl = document.getElementById("toastEl");
+    function notify(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    // Tabs switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + target));
+        if (target !== "quran") stopAutoFlip();
+      });
+    });
+
+    function switchToTab(tabName) {
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (btn) btn.click();
+    }
+
+    // Identity
+    const displayUserName = document.getElementById("displayUserName");
+    const displayInstaHandle = document.getElementById("displayInstaHandle");
+    const customNameInput = document.getElementById("customNameInput");
+    const customInstaInput = document.getElementById("customInstaInput");
+
+    function loadIdentity() {
+      const name = localStorage.getItem(KEYS.userName) || "mexicano";
+      let insta = localStorage.getItem(KEYS.instaHandle) || "@k6w_w";
+      if (insta && !insta.startsWith("@")) insta = "@" + insta;
+      displayUserName.textContent = name;
+      displayInstaHandle.textContent = insta;
+      customNameInput.value = name;
+      customInstaInput.value = insta;
+    }
+
+    document.getElementById("saveIdentityBtn").addEventListener("click", () => {
+      const name = customNameInput.value.trim() || "mexicano";
+      let insta = customInstaInput.value.trim() || "@k6w_w";
+      if (!insta.startsWith("@")) insta = "@" + insta;
+      localStorage.setItem(KEYS.userName, name);
+      localStorage.setItem(KEYS.instaHandle, insta);
+      loadIdentity();
+      notify("تم تحديث الاسم ويوزر إنستغرام");
+    });
+
+    // Apple Glass & Theme & Font & Custom BG
+    const toggleAppleGlassBtn = document.getElementById("toggleAppleGlassBtn");
+    const themeSelect = document.getElementById("themeSelect");
+    const fontSizeRange = document.getElementById("fontSizeRange");
+    const fontSizeValueLabel = document.getElementById("fontSizeValueLabel");
+    const lineHeightSelect = document.getElementById("lineHeightSelect");
+    const bgLayer = document.getElementById("bgLayer");
+
+    function applyAppleGlass(state) {
+      const isOn = state !== "off";
+      document.body.setAttribute("data-apple-glass", isOn ? "on" : "off");
+      localStorage.setItem(KEYS.appleGlass, isOn ? "on" : "off");
+      toggleAppleGlassBtn.textContent = isOn ? "مفعّل (Apple Glass)" : "متوقف (صلب)";
+      toggleAppleGlassBtn.classList.toggle("gold", isOn);
+    }
+
+    function applyTheme(theme) {
+      document.body.setAttribute("data-theme", theme || "light");
+      themeSelect.value = theme || "light";
+      localStorage.setItem(KEYS.theme, theme || "light");
+    }
+
+    function applyTypography(sizeVal, lhVal) {
+      const sz = Math.min(38, Math.max(19, parseInt(sizeVal, 10) || 26));
+      const lh = parseFloat(lhVal) || 2.3;
+      document.documentElement.style.setProperty("--quran-size", sz + "px");
+      document.documentElement.style.setProperty("--line-height", String(lh));
+      fontSizeRange.value = String(sz);
+      fontSizeValueLabel.textContent = sz + "px";
+      lineHeightSelect.value = String(lh);
+      localStorage.setItem(KEYS.fontSize, String(sz));
+      localStorage.setItem(KEYS.lineHeight, String(lh));
+    }
+
+    function applyCustomBg(dataUrl) {
+      if (dataUrl) {
+        document.documentElement.style.setProperty("--bg-image", `url("${dataUrl}")`);
+        document.body.classList.add("has-custom-bg");
+      } else {
+        document.documentElement.style.setProperty("--bg-image", "none");
+        document.body.classList.remove("has-custom-bg");
+      }
+    }
+
+    toggleAppleGlassBtn.addEventListener("click", () => {
+      const current = document.body.getAttribute("data-apple-glass");
+      applyAppleGlass(current === "on" ? "off" : "on");
+      notify(current === "on" ? "تم إيقاف تأثير الزجاج" : "تم تفعيل تأثير الزجاج الحقيقي");
+    });
+
+    themeSelect.addEventListener("change", () => {
+      applyTheme(themeSelect.value);
+      notify("تم تغيير مظهر الواجهة");
+    });
+
+    fontSizeRange.addEventListener("input", () => {
+      applyTypography(fontSizeRange.value, lineHeightSelect.value);
+    });
+
+    lineHeightSelect.addEventListener("change", () => {
+      applyTypography(fontSizeRange.value, lineHeightSelect.value);
+      notify("تم تحديث تباعد الأسطر");
+    });
+
+    document.getElementById("fontIncBtn").addEventListener("click", () => {
+      applyTypography(parseInt(fontSizeRange.value, 10) + 2, lineHeightSelect.value);
+    });
+
+    document.getElementById("fontDecBtn").addEventListener("click", () => {
+      applyTypography(parseInt(fontSizeRange.value, 10) - 2, lineHeightSelect.value);
+    });
+
+    document.getElementById("bgFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(KEYS.customBg, String(reader.result));
+          applyCustomBg(String(reader.result));
+          notify("تم تعيين الخلفية المخصصة");
+        } catch (_) {
+          notify("الصورة كبيرة جداً للتخزين المحلي، جرّب صورة أخف");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("clearBgBtn").addEventListener("click", () => {
+      localStorage.removeItem(KEYS.customBg);
+      applyCustomBg(null);
+      notify("تمت إزالة الخلفية المخصصة");
+    });
+
+    document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+      localStorage.removeItem(KEYS.customBg);
+      applyCustomBg(null);
+      applyTheme("light");
+      applyAppleGlass("on");
+      applyTypography(26, 2.3);
+      notify("تمت استعادة الإعدادات الافتراضية");
+    });
+
+    // Quran Engine + Animated Page Flip
+    const surahSelect = document.getElementById("surahSelect");
+    SURAHS.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s.p;
+      opt.textContent = `${s.n}. ${s.name}`;
+      surahSelect.appendChild(opt);
+    });
+
+    let currentPage = Math.min(TOTAL_PAGES, Math.max(1, parseInt(localStorage.getItem(KEYS.page) || "1", 10) || 1));
+    let autoFlipTimer = null;
+    const cache = new Map();
+
+    const mushafPage = document.getElementById("mushafPage");
+    const mushafSurahName = document.getElementById("mushafSurahName");
+    const mushafJuzName = document.getElementById("mushafJuzName");
+    const mushafBody = document.getElementById("mushafBody");
+    const mushafPageCounter = document.getElementById("mushafPageCounter");
+    const pageNumberInput = document.getElementById("pageNumberInput");
+    const autoFlipBtn = document.getElementById("autoFlipBtn");
+    const flipSpeedSelect = document.getElementById("flipSpeedSelect");
+    const activeMotionInfo = document.getElementById("activeMotionInfo");
+
+    function syncSurahSelect(p) {
+      let chosen = SURAHS[0];
+      for (const s of SURAHS) {
+        if (s.p <= p) chosen = s;
+        else break;
+      }
+      surahSelect.value = String(chosen.p);
+    }
+
+    async function loadPageVerses(p) {
+      if (cache.has(p)) return cache.get(p);
+      const resp = await fetch(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`);
+      if (!resp.ok) throw new Error("network");
+      const data = await resp.json();
+      const ayahs = data?.data?.ayahs || [];
+      cache.set(p, ayahs);
+      return ayahs;
+    }
+
+    function paintPage(ayahs) {
+      mushafBody.innerHTML = "";
+      if (!ayahs.length) {
+        mushafBody.innerHTML = `<p style="text-align:center;">تعذر العثور على آيات هذه الصفحة.</p>`;
+        return;
+      }
+      mushafSurahName.textContent = ayahs[0].surah?.name ? `سورة ${ayahs[0].surah.name}` : "المصحف الشريف";
+      mushafJuzName.textContent = `الجزء ${ayahs[0].juz || "—"}`;
+
+      let lastSurah = null;
+      ayahs.forEach((a) => {
+        const sNum = a.surah?.number;
+        const sName = a.surah?.name || "";
+        if (sNum !== lastSurah) {
+          lastSurah = sNum;
+          if (a.numberInSurah === 1) {
+            const head = document.createElement("div");
+            head.className = "surah-head";
+            head.textContent = `سورة ${sName}`;
+            mushafBody.appendChild(head);
+
+            if (sNum !== 1 && sNum !== 9) {
+              const bas = document.createElement("div");
+              bas.className = "basmala-line";
+              bas.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+              mushafBody.appendChild(bas);
+            }
+          }
+        }
+
+        let txt = a.text || "";
+        if (a.numberInSurah === 1 && sNum !== 1 && sNum !== 9) {
+          txt = txt.replace(/^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/u, "");
+        }
+
+        const tSpan = document.createElement("span");
+        tSpan.textContent = txt + " ";
+
+        const badge = document.createElement("span");
+        badge.className = "ayah-badge";
+        badge.textContent = String(a.numberInSurah);
+
+        mushafBody.appendChild(tSpan);
+        mushafBody.appendChild(badge);
+      });
+    }
+
+    async function openQuranPage(target, dir = "none") {
+      currentPage = Math.min(TOTAL_PAGES, Math.max(1, target));
+      localStorage.setItem(KEYS.page, String(currentPage));
+      pageNumberInput.value = String(currentPage);
+      mushafPageCounter.textContent = `صفحة ${currentPage} / ${TOTAL_PAGES}`;
+      syncSurahSelect(currentPage);
+
+      mushafPage.classList.remove("turn-next", "turn-prev");
+      void mushafPage.offsetWidth;
+      if (dir === "next") mushafPage.classList.add("turn-next");
+      if (dir === "prev") mushafPage.classList.add("turn-prev");
+
+      mushafBody.innerHTML = `<p style="text-align:center;font-family:sans-serif;font-size:14px;">جاري تحميل الصفحة ${currentPage}...</p>`;
+      try {
+        const ayahs = await loadPageVerses(currentPage);
+        paintPage(ayahs);
+        mushafBody.scrollTop = 0;
+        if (currentPage < TOTAL_PAGES) loadPageVerses(currentPage + 1).catch(() => {});
+      } catch (_) {
+        mushafBody.innerHTML = `<p style="text-align:center;font-family:sans-serif;font-size:14px;">تعذر تحميل الصفحة — تحقق من الاتصال بالإنترنت.</p>`;
+      }
+    }
+
+    function stopAutoFlip() {
+      if (autoFlipTimer) {
+        clearInterval(autoFlipTimer);
+        autoFlipTimer = null;
+      }
+      autoFlipBtn.textContent = "تشغيل التقليب التلقائي";
+      autoFlipBtn.classList.remove("active-toggle");
+      activeMotionInfo.textContent = "وضع التقليب: يدوي / سحب باللمس";
+    }
+
+    function startAutoFlip() {
+      stopAutoFlip();
+      const ms = parseInt(flipSpeedSelect.value, 10) || 2800;
+      autoFlipBtn.textContent = "إيقاف التقليب التلقائي";
+      autoFlipBtn.classList.add("active-toggle");
+      activeMotionInfo.textContent = `التقليب التلقائي نشط (${(ms / 1000).toFixed(1)}ث)`;
+      autoFlipTimer = setInterval(() => {
+        openQuranPage(currentPage < TOTAL_PAGES ? currentPage + 1 : 1, "next");
+      }, ms);
+    }
+
+    autoFlipBtn.addEventListener("click", () => (autoFlipTimer ? stopAutoFlip() : startAutoFlip()));
+    flipSpeedSelect.addEventListener("change", () => { if (autoFlipTimer) startAutoFlip(); });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      stopAutoFlip();
+      openQuranPage(currentPage + 1, "next");
+    });
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      stopAutoFlip();
+      openQuranPage(currentPage - 1, "prev");
+    });
+
+    pageNumberInput.addEventListener("change", () => {
+      stopAutoFlip();
+      const val = parseInt(pageNumberInput.value, 10);
+      if (!isNaN(val)) openQuranPage(val, val >= currentPage ? "next" : "prev");
+    });
+
+    surahSelect.addEventListener("change", () => {
+      stopAutoFlip();
+      const p = parseInt(surahSelect.value, 10);
+      if (!isNaN(p)) openQuranPage(p, p >= currentPage ? "next" : "prev");
+    });
+
+    document.getElementById("saveBookmarkBtn").addEventListener("click", () => {
+      localStorage.setItem(KEYS.bookmark, String(currentPage));
+      notify(`تم حفظ العلامة عند الصفحة ${currentPage}`);
+    });
+
+    document.getElementById("jumpBookmarkBtn").addEventListener("click", () => {
+      const bm = parseInt(localStorage.getItem(KEYS.bookmark) || "1", 10) || 1;
+      stopAutoFlip();
+      openQuranPage(bm, "next");
+      notify(`تم الانتقال إلى العلامة (صفحة ${bm})`);
+    });
+
+    document.getElementById("goIstighfarBtn").addEventListener("click", () => switchToTab("duas"));
+
+    let sx = 0, sy = 0;
+    mushafPage.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+    }, { passive: true });
+
+    mushafPage.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        stopAutoFlip();
+        if (dx < 0) openQuranPage(currentPage + 1, "next");
+        else openQuranPage(currentPage - 1, "prev");
+      }
+    }, { passive: true });
+
+    // Tasbeeh & Duas
+    const tasbeehPhraseSelect = document.getElementById("tasbeehPhraseSelect");
+    const activeTasbeehLabel = document.getElementById("activeTasbeehLabel");
+    const tasbeehCountDisplay = document.getElementById("tasbeehCountDisplay");
+    const totalIstighfarDisplay = document.getElementById("totalIstighfarDisplay");
+    const duaListContainer = document.getElementById("duaListContainer");
+
+    let tasbeehCount = parseInt(localStorage.getItem(KEYS.tasbeehCount) || "0", 10) || 0;
+    let totalIstighfar = parseInt(localStorage.getItem(KEYS.totalIstighfar) || "0", 10) || 0;
+
+    function refreshTasbeehUI() {
+      activeTasbeehLabel.textContent = tasbeehPhraseSelect.value;
+      tasbeehCountDisplay.textContent = String(tasbeehCount);
+      totalIstighfarDisplay.textContent = String(totalIstighfar);
+      localStorage.setItem(KEYS.tasbeehCount, String(tasbeehCount));
+      localStorage.setItem(KEYS.totalIstighfar, String(totalIstighfar));
+    }
+
+    tasbeehPhraseSelect.addEventListener("change", refreshTasbeehUI);
+
+    document.getElementById("tasbeehTapBtn").addEventListener("click", () => {
+      tasbeehCount += 1;
+      if (tasbeehPhraseSelect.value.includes("أستغفر")) {
+        totalIstighfar += 1;
+      }
+      refreshTasbeehUI();
+    });
+
+    document.getElementById("tasbeehResetBtn").addEventListener("click", () => {
+      tasbeehCount = 0;
+      refreshTasbeehUI();
+      notify("تم تصفير العداد الحالي");
+    });
+
+    DUAS.forEach((d) => {
+      const box = document.createElement("div");
+      box.className = "dua-item";
+      box.innerHTML = `
+        <div class="dua-title">${d.title}</div>
+        <p class="dua-text">${d.text}</p>
+        <button type="button" class="pill-btn copy-dua-btn">نسخ الدعاء</button>
+      `;
+      box.querySelector(".copy-dua-btn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(d.text);
+          notify("تم نسخ الدعاء");
+        } catch (_) {
+          notify("تعذر النسخ التلقائي");
+        }
+      });
+      duaListContainer.appendChild(box);
+    });
+
+    // Muslim Peer Q&A
+    const partnerNameInput = document.getElementById("partnerNameInput");
+    const senderRoleSelect = document.getElementById("senderRoleSelect");
+    const qaMessageInput = document.getElementById("qaMessageInput");
+    const qaMessagesList = document.getElementById("qaMessagesList");
+
+    partnerNameInput.value = localStorage.getItem(KEYS.partnerName) || "صديقي";
+    partnerNameInput.addEventListener("change", () => {
+      localStorage.setItem(KEYS.partnerName, partnerNameInput.value.trim() || "صديقي");
+    });
+
+    let qaItems = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEYS.qaList) || "[]");
+      if (Array.isArray(parsed)) qaItems = parsed;
+    } catch (_) {
+      qaItems = [];
+    }
+
+    function renderQaList() {
+      qaMessagesList.innerHTML = "";
+      if (!qaItems.length) {
+        qaMessagesList.innerHTML = `<p style="text-align:center;font-size:12.5px;color:var(--text-muted);">لا توجد استفسارات مسجلة بعد — اكتب سؤالك أو ملاحظتك أعلاه.</p>`;
+        return;
+      }
+      qaItems.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "msg-bubble" + (item.role === "question" ? " mine" : "");
+        const roleText = item.role === "question" ? "استفسار" : `توضيح (${item.partner})`;
+        div.innerHTML = `
+          <div class="msg-meta">
+            <span>${roleText} · ${item.author}</span>
+            <span>${item.time}</span>
+          </div>
+          <p class="msg-body"></p>
+        `;
+        div.querySelector(".msg-body").textContent = item.text;
+        qaMessagesList.appendChild(div);
+      });
+    }
+
+    document.getElementById("postQaBtn").addEventListener("click", () => {
+      const text = qaMessageInput.value.trim();
+      if (!text) {
+        notify("اكتب الاستفسار أو الملاحظة أولاً");
+        return;
+      }
+      const partner = partnerNameInput.value.trim() || "صديقي";
+      const author = localStorage.getItem(KEYS.userName) || "mexicano";
+      const now = new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
+      qaItems.unshift({
+        role: senderRoleSelect.value,
+        partner,
+        author,
+        text,
+        time: now
+      });
+      localStorage.setItem(KEYS.qaList, JSON.stringify(qaItems.slice(0, 60)));
+      qaMessageInput.value = "";
+      renderQaList();
+      notify("تمت الإضافة إلى المجلس");
+    });
+
+    document.getElementById("shareLatestQaBtn").addEventListener("click", async () => {
+      if (!qaItems.length) {
+        notify("أضف استفساراً أولاً لمشاركته");
+        return;
+      }
+      const latest = qaItems[0];
+      const shareText = `مشكاة القرآن (${latest.author}):
+${latest.text}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "استفسار — مشكاة القرآن", text: shareText });
+          return;
+        } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(shareText);
+        notify("تم نسخ آخر استفسار لإرساله لصديقك");
+      } catch (_) {
+        notify("تعذر النسخ أو المشاركة");
+      }
+    });
+
+    // Init
+    loadIdentity();
+    applyAppleGlass(localStorage.getItem(KEYS.appleGlass) || "on");
+    applyTheme(localStorage.getItem(KEYS.theme) || "light");
+    applyTypography(
+      localStorage.getItem(KEYS.fontSize) || "26",
+      localStorage.getItem(KEYS.lineHeight) || "2.3"
+    );
+    applyCustomBg(localStorage.getItem(KEYS.customBg));
+    refreshTasbeehUI();
+    renderQaList();
+    openQuranPage(currentPage, "none");
+  </script>
+</body>
+</html>
